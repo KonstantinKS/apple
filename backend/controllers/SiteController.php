@@ -1,9 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace backend\controllers;
 
+use backend\models\Apple;
 use common\models\LoginForm;
 use Yii;
+use yii\data\ActiveDataProvider;
 use yii\filters\VerbFilter;
 use yii\filters\AccessControl;
 use yii\web\Controller;
@@ -12,7 +16,7 @@ use yii\web\Response;
 /**
  * Site controller
  */
-class SiteController extends Controller
+final class SiteController extends Controller
 {
     /**
      * {@inheritdoc}
@@ -62,7 +66,16 @@ class SiteController extends Controller
      */
     public function actionIndex()
     {
-        return $this->render('index');
+        $appleProvider = new ActiveDataProvider([
+            'query' => Apple::find(),
+            'pagination' => [
+                'pageSize' => 10,
+            ],
+        ]);
+
+        return $this->render('index', [
+            'appleProvider' => $appleProvider,
+        ]);
     }
 
     /**
