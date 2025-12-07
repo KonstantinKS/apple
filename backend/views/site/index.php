@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 use backend\assets\AppleAsset;
 use backend\models\Apple;
+use yii\bootstrap5\Html;
 use yii\grid\GridView;
 use yii\data\ActiveDataProvider;
+use yii\grid\ActionColumn;
 use yii\helpers\Url;
 use yii\web\View;
 
@@ -52,6 +54,19 @@ $this->title = 'My Yii Application';
                         [
                             'attribute' => 'eating_stage',
                             'value' => static fn (Apple $model): float => $model->eating_stage / 100,
+                        ],
+                        [
+                            'class' => ActionColumn::class,
+                            'template' => '{fell}',
+                            'buttons' => [
+                                'fell' => static function (string $url, Apple $model, int $key): string {
+                                    if ($model->status === 'fell') {
+                                        return '';
+                                    }
+
+                                    return Html::a('Упасть', $url, ['class' => 'btn btn-success ajax']);
+                                },
+                            ],
                         ],
                     ],
                 ]);

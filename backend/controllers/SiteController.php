@@ -11,6 +11,7 @@ use Yii;
 use yii\data\ActiveDataProvider;
 use yii\filters\VerbFilter;
 use yii\filters\AccessControl;
+use yii\web\BadRequestHttpException;
 use yii\web\Controller;
 use yii\web\Response;
 
@@ -33,7 +34,7 @@ final class SiteController extends Controller
                         'allow' => true,
                     ],
                     [
-                        'actions' => ['logout', 'index', 'generate'],
+                        'actions' => ['logout', 'index', 'generate', 'fell'],
                         'allow' => true,
                         'roles' => ['@'],
                     ],
@@ -138,5 +139,17 @@ final class SiteController extends Controller
                 $appleRawSet,
             )
             ->execute();
+    }
+
+    public function actionFell(int $id): void {
+        $apple = Apple::findOne($id);
+
+        if ($apple->status === 'fell') {
+            throw new BadRequestHttpException('Переданы не верные данные.');
+        }
+
+        $apple->status = 'fell';
+        $apple->fell_at = time();
+        $apple->save(false);
     }
 }
