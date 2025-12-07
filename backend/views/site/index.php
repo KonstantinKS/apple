@@ -57,7 +57,7 @@ $this->title = 'My Yii Application';
                         ],
                         [
                             'class' => ActionColumn::class,
-                            'template' => '{fell}',
+                            'template' => '{fell} {bite}',
                             'buttons' => [
                                 'fell' => static function (string $url, Apple $model, int $key): string {
                                     if ($model->status === 'fell') {
@@ -65,6 +65,16 @@ $this->title = 'My Yii Application';
                                     }
 
                                     return Html::a('Упасть', $url, ['class' => 'btn btn-success ajax']);
+                                },
+                                'bite' => static function (string $url, Apple $model, int $key): string {
+                                    if (
+                                        $model->status === 'onTree'
+                                        || $model->fell_at + (5 * 60 * 60) <= time()
+                                    ) {
+                                        return '';
+                                    }
+
+                                    return Html::a('Откусить', $url, ['class' => 'btn btn-success ajax']);
                                 },
                             ],
                         ],

@@ -21,6 +21,11 @@ use yii\web\Response;
 final class SiteController extends Controller
 {
     /**
+     * @var int
+     */
+    private const int BITE_PERCENTAGE = 25;
+
+    /**
      * {@inheritdoc}
      */
     public function behaviors()
@@ -34,7 +39,7 @@ final class SiteController extends Controller
                         'allow' => true,
                     ],
                     [
-                        'actions' => ['logout', 'index', 'generate', 'fell'],
+                        'actions' => ['logout', 'index', 'generate', 'fell', 'bite'],
                         'allow' => true,
                         'roles' => ['@'],
                     ],
@@ -150,6 +155,25 @@ final class SiteController extends Controller
 
         $apple->status = 'fell';
         $apple->fell_at = time();
+        $apple->save(false);
+    }
+
+    public function actionBite(int $id): void {
+        $apple = Apple::findOne($id);
+
+        if (
+            $apple->status === 'onTree'
+            || $apple->fell_at + (5 * 60 * 60) <= time()
+        ) {
+            throw new BadRequestHttpException('Переданы не верные данные.');
+        }
+
+        $apple->eating_stage += self::BITE_PERCENTAGE;
+
+         if ($apple->eating_stage >= 100) {
+            Apple::deleteAll(['id' => $id]);
+        }
+
         $apple->save(false);
     }
 }
