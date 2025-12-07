@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace backend\controllers;
 
+use backend\enums\Color;
 use backend\models\Apple;
 use common\models\LoginForm;
 use Yii;
@@ -32,7 +33,7 @@ final class SiteController extends Controller
                         'allow' => true,
                     ],
                     [
-                        'actions' => ['logout', 'index'],
+                        'actions' => ['logout', 'index', 'generate'],
                         'allow' => true,
                         'roles' => ['@'],
                     ],
@@ -113,5 +114,29 @@ final class SiteController extends Controller
         Yii::$app->user->logout();
 
         return $this->goHome();
+    }
+
+    public function actionGenerate(): void
+    {
+        $appleRawSet = [];
+        $appleCount = random_int(15, 42);
+
+        for ($i = 1; $i <= $appleCount; $i++) {
+            $appleRawSet[] = [
+                'color' => Color::getRandomColor(),
+                'appeared_at' => time() - random_int(0, 20 * 60 * 60),
+            ];
+        }
+
+        Apple::deleteAll();
+
+        Apple::getDb()
+            ->createCommand()
+            ->batchInsert(
+                Apple::tableName(),
+                ['color', 'appeared_at'],
+                $appleRawSet,
+            )
+            ->execute();
     }
 }

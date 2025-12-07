@@ -2,13 +2,17 @@
 
 declare(strict_types=1);
 
+use backend\assets\AppleAsset;
 use backend\models\Apple;
 use yii\grid\GridView;
 use yii\data\ActiveDataProvider;
+use yii\helpers\Url;
 use yii\web\View;
 
 /** @var View $this */
 /** @var ActiveDataProvider $appleProvider */
+
+AppleAsset::register($this);
 
 $this->title = 'My Yii Application';
 
@@ -20,6 +24,9 @@ $this->title = 'My Yii Application';
 
         <h1 class="display-4">Яблоки!</h1>
 
+        <p class="lead">Создать новые яблоки вместо старых.</p>
+
+        <p><a class="btn btn-lg btn-success ajax" href="<?= Url::to(['generate']) ?>">Сгенерировать яблоки</a></p>
 
     </div>
 
